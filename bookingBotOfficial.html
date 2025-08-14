@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>بوت حاسبة رسوم الحجز - نسخة رسمية</title>
+<style>
+body {
+    font-family: "Tahoma", sans-serif;
+    background-color: #f4f6f4;
+    margin: 0;
+    padding: 0;
+}
+.invoice {
+    max-width: 720px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border: 2px solid #1b3b2e;
+    border-radius: 8px;
+}
+h1 {
+    text-align: center;
+    color: #1b3b2e;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+label {
+    font-weight: bold;
+    color: #1b3b2e;
+    display: block;
+    margin-bottom: 8px;
+}
+input[type="date"] {
+    padding: 6px;
+    border: 1px solid #1b3b2e;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    width: 100%;
+    font-size: 16px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+table, th, td {
+    border: 1px solid #1b3b2e;
+}
+th, td {
+    padding: 10px;
+    text-align: center;
+    font-size: 16px;
+}
+th {
+    background-color: #1b3b2e;
+    color: white;
+}
+.total {
+    font-weight: bold;
+    background-color: #e8f0ec;
+}
+.highlight {
+    background-color: #ffe5e5;
+    font-weight: bold;
+    color: #a70000;
+}
+#printMessage {
+    color: #1b3b2e;
+    font-weight: bold;
+    text-align: center;
+    padding: 5px 0;
+    font-size: 16px;
+}
+button.printBtn {
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #1b3b2e;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+button.printBtn:hover {
+    background-color: #145223;
+}
+@media print {
+    body {
+        background-color: white;
+    }
+    input[type="date"], button.printBtn {
+        display: none; 
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="invoice">
+    <h1>الحساب الرسمي لرسوم الحجز</h1>
+    <label>تاريخ الحجز:</label>
+    <input type="date" id="bookingDate" onchange="calculateFees()">
+
+    <table>
+        <tr>
+            <th>التفاصيل</th>
+            <th>القيمة (ريال)</th>
+        </tr>
+        <tr>
+            <td>عدد الأيام</td>
+            <td id="daysCount">-</td>
+        </tr>
+        <tr>
+            <td>إجمالي رسوم الأيام (55.20 × الأيام)</td>
+            <td id="daysTotal">-</td>
+        </tr>
+        <tr>
+            <td>غرامة الأمانة</td>
+            <td>500</td>
+        </tr>
+        <tr>
+            <td>رسوم النقل</td>
+            <td>230</td>
+        </tr>
+        <tr class="total">
+            <td>الإجمالي الكلي</td>
+            <td id="grandTotal">-</td>
+        </tr>
+        <tr>
+            <td colspan="2" id="printMessage"></td>
+        </tr>
+        <tr>
+            <td colspan="2">تاريخ اليوم: <span id="todayDate">-</span></td>
+        </tr>
+    </table>
+
+    <div style="text-align:center;">
+        <button class="printBtn" onclick="window.print()">طباعة النسخة الرسمية</button>
+    </div>
+</div>
+
+<script>
+function calculateFees() {
+    const dailyRate = 55.20;
+    const fine = 500;
+    const transport = 230;
+    const maxTotal = 5698;
+
+    let bookingDate = document.getElementById("bookingDate").value;
+    if (!bookingDate) return;
+
+    let startDate = new Date(bookingDate);
+    let today = new Date();
+
+    let diffTime = today - startDate;
+    let days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    if (days < 0) days = 0;
+
+    let daysTotal = (days * dailyRate).toFixed(2);
+    let grandTotal = (parseFloat(daysTotal) + fine + transport).toFixed(2);
+
+    document.getElementById("grandTotal").classList.remove("highlight");
+    document.getElementById("daysCount").classList.remove("highlight");
+    document.getElementById("printMessage").textContent = "";
+
+    if (days === 90) {
+        document.getElementById("daysCount").classList.add("highlight");
+    }
+
+    if (days >= 90) {
+        grandTotal = maxTotal.toFixed(2);
+        document.getElementById("grandTotal").classList.add("highlight");
+        document.getElementById("printMessage").textContent = "تم احتساب الحد الأقصى 3 أشهر";
+    }
+
+    document.getElementById("daysCount").textContent = days;
+    document.getElementById("daysTotal").textContent = daysTotal;
+    document.getElementById("grandTotal").textContent = grandTotal;
+    document.getElementById("todayDate").textContent = today.toLocaleDateString("ar-SA");
+}
+</script>
+
+</body>
+</html>
